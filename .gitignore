@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Node / Next
+node_modules/
+.next/
+out/
+.turbo/
+npm-debug.log*
+yarn-error.log*
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Data / models / storage
+/data/
+backend/storage/
+backend/models/*.onnx
+backend/models/*.pth
+*.onnx
+*.pth
+*.emap.npy
+*.db
+*.sqlite3
+faceforge.db
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
