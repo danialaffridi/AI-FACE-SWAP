@@ -89,7 +89,7 @@ class VideoFaceSwapper:
                   (f.normed_embedding is not None or f.embedding is not None)]
         sim_threshold = float(options.get("similarity_threshold", 0.35))
         smoothing = bool(options.get("temporal_smoothing", True))
-        blend = float(options.get("blend", 0.85))
+        blend = float(options.get("blend", 0.92))
         enhance = bool(options.get("enhance", True))
 
         tmpdir = Path(tempfile.mkdtemp(prefix="faceforge_"))
@@ -109,12 +109,12 @@ class VideoFaceSwapper:
                 break
             original = frame
             faces = det.detect(frame)
-            frame = self._swap_tracked(
+            frame, swapped = self._swap_tracked(
                 frame, faces, tracks, source_face, sim_threshold, smoothing, blend
             )
-            if enhance and idx % 1 == 0:
-                # enhance whole frame sparingly to keep it fast & consistent
-                frame = self.engine.enhancer.enhance(frame, upscale=1)
+            if enhance and swapped:
+                # gentle, face-local restoration only on the swapped faces
+                frame = self.engine.enhancer.enhance(frame, faces=swapped, upscale=1)
 
             writer.write(frame)
 
@@ -188,15 +188,17 @@ class VideoFaceSwapper:
         sim_threshold: float,
         smoothing: bool,
         blend: float,
-    ) -> np.ndarray:
+    ) -> tuple[np.ndarray, list[Face]]:
         if not faces:
-            return frame
+            return frame, []
 
+        swapped: list[Face] = []
         # if no identity reference, swap all faces
         if not tracks:
             for f in faces:
                 frame = self.engine.swapper.swap(frame, f, source_face, blend=blend)
-            return frame
+                swapped.append(f)
+            return frame, swapped
 
         for track in tracks:
             best, best_sim = None, -1.0
@@ -215,7 +217,8 @@ class VideoFaceSwapper:
                 if emb is not None:
                     track.ref = 0.9 * track.ref + 0.1 * emb
                 frame = self.engine.swapper.swap(frame, best, source_face, blend=blend)
-        return frame
+                swapped.append(best)
+        return frame, swapped
 
     def _mux_audio(self, silent: Path, original: str, output_path: str) -> Path:
         out = Path(output_path)

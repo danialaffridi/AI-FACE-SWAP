@@ -17,7 +17,7 @@ const TARGET_ACCEPT =
 const defaultOptions: SwapOptions = {
   enhance: true,
   restore_face: true,
-  blend: 0.85,
+  blend: 0.92,
   upscale: 1,
   output_resolution: "source",
   preserve_expression: true,

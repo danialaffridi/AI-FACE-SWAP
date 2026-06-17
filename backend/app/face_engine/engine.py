@@ -98,7 +98,7 @@ class FaceSwapEngine:
             raise ValueError("No faces detected in the target image.")
         targets = self._select_targets(faces, face_indices)
 
-        blend = float(opts.get("blend", 0.85))
+        blend = float(opts.get("blend", 0.92))
         total = len(targets)
         for i, tf in enumerate(targets):
             _p(30 + 40 * (i / max(1, total)), f"Swapping face {i + 1}/{total}")
@@ -106,7 +106,9 @@ class FaceSwapEngine:
 
         if opts.get("enhance", True):
             _p(78, "Enhancing & restoring")
-            frame = self.enhancer.enhance(frame, upscale=int(opts.get("upscale", 1)))
+            frame = self.enhancer.enhance(
+                frame, faces=targets, upscale=int(opts.get("upscale", 1))
+            )
 
         frame = self._apply_resolution(frame, opts.get("output_resolution", "source"))
 
